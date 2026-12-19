@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "俄罗斯方块 - 经典方块消除游戏"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "俄罗斯方块 - 经典方块消除游戏"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "俄罗斯方块"
+    }
+  ]
+}
