@@ -290,9 +290,9 @@ struct Index {
     }
     const target = this.game.ghostY();
     const dist = target - this.game.curY;
-    this.audio.play(SFX_DROP);
     if (dist <= 0) {
       this.game.softDrop();
+      this.audio.play(SFX_DROP);
       this.sync();
       this.schedule();
       return;
@@ -311,6 +311,7 @@ struct Index {
       }
       this.clearDropTimer();
       this.game.softDrop();
+      this.audio.play(SFX_DROP);
       this.sync();
       this.schedule();
     }, 12);
