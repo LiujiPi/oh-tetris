@@ -8,6 +8,8 @@ export const PIECE_S: number = 4;
 export const PIECE_Z: number = 5;
 export const PIECE_J: number = 6;
 export const PIECE_L: number = 7;
+export const PIECE_U: number = 8;
+export const PIECE_PLUS: number = 9;
 
 export const PIECE_COLORS: string[] = [
   '#000000',
@@ -17,10 +19,12 @@ export const PIECE_COLORS: string[] = [
   '#4ADE80',
   '#F87171',
   '#60A5FA',
-  '#FB923C'
+  '#FB923C',
+  '#F472B6',
+  '#A3E635'
 ];
 
-const SHAPE_SIZE: number = 8;
+const KIND_CELLS: number[] = [0, 4, 4, 4, 4, 4, 4, 4, 5, 5];
 
 const SHAPES: number[] = [
   // I
@@ -57,11 +61,25 @@ const SHAPES: number[] = [
   2, 0, 0, 1, 1, 1, 2, 1,
   1, 0, 1, 1, 1, 2, 2, 2,
   0, 1, 1, 1, 2, 1, 0, 2,
-  0, 0, 1, 0, 1, 1, 1, 2
+  0, 0, 1, 0, 1, 1, 1, 2,
+  // U
+  0, 0, 2, 0, 0, 1, 1, 1, 2, 1,
+  0, 0, 1, 0, 0, 1, 0, 2, 1, 2,
+  0, 0, 1, 0, 2, 0, 0, 1, 2, 1,
+  0, 0, 1, 0, 1, 1, 0, 2, 1, 2,
+  // PLUS
+  1, 0, 0, 1, 1, 1, 2, 1, 1, 2,
+  1, 0, 0, 1, 1, 1, 2, 1, 1, 2,
+  1, 0, 0, 1, 1, 1, 2, 1, 1, 2,
+  1, 0, 0, 1, 1, 1, 2, 1, 1, 2
 ];
 
 function shapeBase(kind: number, rot: number): number {
-  return (kind - 1) * SHAPE_SIZE * 4 + rot * SHAPE_SIZE;
+  let base = 0;
+  for (let k = 1; k < kind; k++) {
+    base += KIND_CELLS[k] * 2 * 4;
+  }
+  return base + rot * KIND_CELLS[kind] * 2;
 }
 
 export class ClearCell {
@@ -87,6 +105,7 @@ export class TetrisGame {
   lines: number = 0;
   level: number = 1;
   over: boolean = false;
+  hardMode: boolean = false;
   private bag: number[] = [];
   private pendingClears: ClearCell[] = [];
 
@@ -110,7 +129,10 @@ export class TetrisGame {
   }
 
   private refillBag(): void {
-    const arr: number[] = [1, 2, 3, 4, 5, 6, 7];
+    const arr: number[] = [PIECE_I, PIECE_O, PIECE_T, PIECE_S, PIECE_Z, PIECE_J, PIECE_L];
+    if (this.hardMode && Math.random() < 0.55) {
+      arr.push(Math.random() < 0.5 ? PIECE_U : PIECE_PLUS);
+    }
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = arr[i];
@@ -130,8 +152,9 @@ export class TetrisGame {
 
   cellsOf(kind: number, rot: number, px: number, py: number): number[] {
     const base = shapeBase(kind, rot);
+    const count = KIND_CELLS[kind] * 2;
     const out: number[] = [];
-    for (let i = 0; i < SHAPE_SIZE; i += 2) {
+    for (let i = 0; i < count; i += 2) {
       out.push(px + SHAPES[base + i]);
       out.push(py + SHAPES[base + i + 1]);
     }
@@ -140,7 +163,8 @@ export class TetrisGame {
 
   canPlace(kind: number, rot: number, px: number, py: number): boolean {
     const base = shapeBase(kind, rot);
-    for (let i = 0; i < SHAPE_SIZE; i += 2) {
+    const count = KIND_CELLS[kind] * 2;
+    for (let i = 0; i < count; i += 2) {
       const x = px + SHAPES[base + i];
       const y = py + SHAPES[base + i + 1];
       if (x < 0 || x >= BOARD_COLS || y >= BOARD_ROWS) {
@@ -174,7 +198,7 @@ export class TetrisGame {
   }
 
   rotate(): void {
-    if (this.over || this.curKind === PIECE_O) {
+    if (this.over || this.curKind === PIECE_O || this.curKind === PIECE_PLUS) {
       return;
     }
     const nr = (this.curRot + 1) % 4;
@@ -224,7 +248,8 @@ export class TetrisGame {
 
   private lockPiece(): void {
     const base = shapeBase(this.curKind, this.curRot);
-    for (let i = 0; i < SHAPE_SIZE; i += 2) {
+    const count = KIND_CELLS[this.curKind] * 2;
+    for (let i = 0; i < count; i += 2) {
       const x = this.curX + SHAPES[base + i];
       const y = this.curY + SHAPES[base + i + 1];
       if (x >= 0 && x < BOARD_COLS && y >= 0 && y < BOARD_ROWS) {
@@ -291,7 +316,8 @@ export class TetrisGame {
     }
     if (!this.over) {
       const base = shapeBase(this.curKind, this.curRot);
-      for (let i = 0; i < SHAPE_SIZE; i += 2) {
+      const count = KIND_CELLS[this.curKind] * 2;
+      for (let i = 0; i < count; i += 2) {
         const x = this.curX + SHAPES[base + i];
         const y = this.curY + SHAPES[base + i + 1];
         if (x >= 0 && x < BOARD_COLS && y >= 0 && y < BOARD_ROWS) {

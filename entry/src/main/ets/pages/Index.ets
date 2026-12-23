@@ -20,8 +20,10 @@ const NEXT_CELL: number = 16;
 const PANEL_BG: string = '#0F1A2C';
 const PANEL_BORDER: string = '#1B2B45';
 const BEST_KEY: string = 'tetris_best_score';
+const BEST_HARD_KEY: string = 'tetris_best_score_hard';
 
 PersistentStorage.persistProp(BEST_KEY, 0);
+PersistentStorage.persistProp(BEST_HARD_KEY, 0);
 
 @Entry
 @Component
@@ -56,7 +58,9 @@ struct Index {
   @State started: boolean = false;
   @State soundOn: boolean = true;
   @State speedText: string = '1.0';
+  @State hardMode: boolean = false;
   @StorageLink(BEST_KEY) bestScore: number = 0;
+  @StorageLink(BEST_HARD_KEY) bestHardScore: number = 0;
 
   aboutToAppear(): void {
     const ctx = this.getUIContext().getHostContext();
@@ -215,8 +219,12 @@ struct Index {
       this.audio.play(SFX_LEVEL);
     }
 
-    if (this.score > this.bestScore) {
-      this.bestScore = this.score;
+    if (this.score > this.bestOf()) {
+      if (this.hardMode) {
+        this.bestHardScore = this.score;
+      } else {
+        this.bestScore = this.score;
+      }
       if (!this.recordNotified) {
         this.recordNotified = true;
         this.recordBroken = true;
@@ -346,12 +354,25 @@ struct Index {
     this.togglePause();
   }
 
+  private bestOf(): number {
+    return this.hardMode ? this.bestHardScore : this.bestScore;
+  }
+
+  private setHardMode(on: boolean): void {
+    if (this.started && !this.over) {
+      return;
+    }
+    this.hardMode = on;
+    this.resetGame();
+  }
+
   private resetGame(): void {
     this.clearTimer();
     this.clearFxTimer();
     this.clearDropTimer();
     this.stopCelebrate();
     this.shatter.clear();
+    this.game.hardMode = this.hardMode;
     this.game.reset();
     this.started = false;
     this.paused = false;
@@ -370,6 +391,7 @@ struct Index {
     this.clearDropTimer();
     this.stopCelebrate();
     this.shatter.clear();
+    this.game.hardMode = this.hardMode;
     this.game.reset();
     this.started = true;
     this.paused = false;
@@ -637,7 +659,7 @@ struct Index {
             Text(`最终得分 ${this.score}`)
               .fontSize(14)
               .fontColor('#CBD5E1')
-            Text(`最高分 ${this.bestScore}`)
+            Text(`最高分 ${this.bestOf()}`)
               .fontSize(12)
               .fontColor('#FBBF24')
             Button('开始')
@@ -694,7 +716,7 @@ struct Index {
                 .fontColor('#93A4BC')
             }
             .alignItems(VerticalAlign.Center)
-            Text(`最高分 ${this.bestScore}`)
+            Text(`最高分 ${this.bestOf()}`)
               .fontSize(12)
               .fontColor('#FBBF24')
               .margin({ top: 2 })
@@ -772,7 +794,7 @@ struct Index {
         .backgroundColor('#111C30')
 
         Column({ space: 2 }) {
-          Text(`${this.bestScore}`)
+          Text(`${this.bestOf()}`)
             .fontSize(18)
             .fontWeight(FontWeight.Bold)
             .fontColor('#FBBF24')
@@ -784,6 +806,28 @@ struct Index {
         .padding({ top: 5, bottom: 5 })
         .borderRadius(10)
         .backgroundColor('#111C30')
+
+        Row({ space: 6 }) {
+          Toggle({ type: ToggleType.Switch, isOn: this.hardMode })
+            .selectedColor('#F472B6')
+            .switchPointColor('#FFFFFF')
+            .width(54)
+            .height(32)
+            .enabled(!this.started || this.over)
+            .onChange((isOn: boolean) => {
+              this.setHardMode(isOn);
+            })
+          Text(this.hardMode ? '高难度' : '标准')
+            .fontSize(12)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.hardMode ? '#F472B6' : '#22D3EE')
+            .width(40)
+            .textAlign(TextAlign.Center)
+        }
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
+        .margin({ top: 6 })
+        .alignItems(VerticalAlign.Center)
       }
       .layoutWeight(1)
       .height(BOARD_ROWS * CELL)
