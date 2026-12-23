@@ -23,21 +23,24 @@
         name: 'release',
       },
     ],
-    signingConfigs: [
-      {
-        name: 'default',
-        type: 'HarmonyOS',
-        material: {
-          certpath: 'C:\\Users\\Administrator\\.ohos\\config\\default_MyFirstApp_CucKkPMTojWGuuDjHy08uDcLH4GKCpc45MnWk6WCf0=.cer',
-          keyAlias: 'debugKey',
-          keyPassword: '0000001a98fdbeb7fc11dc74581a28c1468481c06f3247ec5feb5e75cff384bc6df1341e1f2d27570621',
-          profile: 'C:\\Users\\Administrator\\.ohos\\config\\default_MyFirstApp_CucKkPMTojWGuuDjHy08uDcLH4GKCpc45MnWk6WCf0=.p7b',
-          signAlg: 'SHA256withECDSA',
-          storeFile: 'C:\\Users\\Administrator\\.ohos\\config\\default_MyFirstApp_CucKkPMTojWGuuDjHy08uDcLH4GKCpc45MnWk6WCf0=.p12',
-          storePassword: '0000001a98fdbeb7fc11dc74581a28c1468481c06f3247ec5feb5e75cff384bc6df1341e1f2d27570621',
-        },
-      },
-    ],
+    // 本机调试签名请通过 DevEco Studio 的 Signing Configs 自动生成后填入，
+    // 或使用 .sign/sign-config.json5（该文件不入库）。示例：
+    // signingConfigs: [
+    //   {
+    //     name: 'default',
+    //     type: 'HarmonyOS',
+    //     material: {
+    //       certpath: '<your>.cer',
+    //       keyAlias: '<alias>',
+    //       keyPassword: '<password>',
+    //       profile: '<your>.p7b',
+    //       signAlg: 'SHA256withECDSA',
+    //       storeFile: '<your>.p12',
+    //       storePassword: '<password>',
+    //     },
+    //   },
+    // ],
+    signingConfigs: [],
   },
   modules: [
     {
